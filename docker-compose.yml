@@ -1,0 +1,37 @@
+services:
+  vl1:
+    image: victoriametrics/victoria-logs:latest
+    command:
+      - -storageDataPath=/data
+    volumes:
+      - vl1-data:/data
+    ports:
+      - "9428:9428"
+
+  vl2:
+    image: victoriametrics/victoria-logs:latest
+    command:
+      - -storageDataPath=/data
+    volumes:
+      - vl2-data:/data
+    ports:
+      - "9429:9428"
+
+  vmauth:
+    image: victoriametrics/vmauth:latest
+    depends_on:
+      vl1:
+        condition: service_started
+      vl2:
+        condition: service_started
+    ports:
+      - "8427:8427"
+    volumes:
+      - ./vmauth.yml:/etc/vmauth.yml:ro
+    command:
+      - -auth.config=/etc/vmauth.yml
+      - -loadBalancingPolicy=first_available
+
+volumes:
+  vl1-data:
+  vl2-data:

@@ -1,0 +1,4 @@
+unauthorized_user:
+  url_prefix:
+    - "http://vl1:9428/"
+    - "http://vl2:9428/"
