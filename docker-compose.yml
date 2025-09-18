@@ -1,6 +1,7 @@
 services:
   vl1:
-    image: victoriametrics/victoria-logs:latest
+    image: victoriametrics/victoria-logs:v1.33.1
+    platform: linux/amd64
     command:
       - -storageDataPath=/data
     volumes:
@@ -9,7 +10,8 @@ services:
       - "9428:9428"
 
   vl2:
-    image: victoriametrics/victoria-logs:latest
+    image: victoriametrics/victoria-logs:v1.33.1
+    platform: linux/amd64
     command:
       - -storageDataPath=/data
     volumes:
@@ -18,7 +20,8 @@ services:
       - "9429:9428"
 
   vmauth:
-    image: victoriametrics/vmauth:latest
+    image: victoriametrics/vmauth:v1.126.0
+    platform: linux/amd64
     depends_on:
       vl1:
         condition: service_started
@@ -31,6 +34,7 @@ services:
     command:
       - -auth.config=/etc/vmauth.yml
       - -loadBalancingPolicy=first_available
+      - -responseTimeout=12s
 
 volumes:
   vl1-data:

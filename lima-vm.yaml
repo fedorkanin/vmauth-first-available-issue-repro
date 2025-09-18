@@ -1,0 +1,34 @@
+arch: "x86_64"
+vmType: "qemu"
+
+images:
+  - location: "https://cloud-images.ubuntu.com/releases/22.04/release/ubuntu-22.04-server-cloudimg-amd64.img"
+    arch: "x86_64"
+
+cpus: 4
+memory: "4GiB"
+disk: "10GiB"
+
+mounts:
+  # Please replace with your path to repo, Lima doesn't support relative paths here.
+  - location: "/Users/fedor/Code/Github/vmauth-issue-repro/"
+    writable: true
+
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux
+      apt-get update
+      apt-get install -y apt-transport-https ca-certificates curl software-properties-common
+      curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
+      add-apt-repository \
+        "deb [arch=amd64] https://download.docker.com/linux/ubuntu \
+        $(lsb_release -cs) stable"
+      apt-get update
+      apt-get install -y docker-ce docker-ce-cli containerd.io
+      usermod -aG docker lima
+
+containerd:
+  system: false
+  user: false
